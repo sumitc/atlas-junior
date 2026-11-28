@@ -1,5 +1,14 @@
 # Atlas Junior — Changelog
 
+## v1.0.41 (versionCode 42) — 2026-11-28
+
+- Upgraded Android Gradle Plugin to 9.4.1, Gradle to 9.8.2, and Google Services plugin to 4.5.0 to address Google Play's R8 optimisation advisory
+- Patched the speech-recognition plugin's AGP 9-incompatible ProGuard config (`proguard-android-optimize.txt`)
+- Kept the existing R8 `-keep` rules for Capacitor plugin annotations/classes; verified the release mic flow still works after full-mode R8
+- No gameplay or UI changes in this release
+
+---
+
 ## v1.0.40 (versionCode 41) — 2026-11-25
 
 - Added a reserved bottom banner section directly below the fixed footer for AdMob placement

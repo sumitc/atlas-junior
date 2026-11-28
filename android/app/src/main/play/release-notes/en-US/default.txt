@@ -1,5 +1,5 @@
-🌍 Atlas Junior v1.0.40
+🌍 Atlas Junior v1.0.41
 
-• Added a bottom banner slot for ads, placed below the navigation bar
-• Added Atlas Premium — a one-time unlock that removes the bottom ad banner for good
-• Added Restore purchase so premium can be recovered on the same device
+• Upgraded the Android build tooling for improved memory use and performance
+• Verified voice input still works in the release build
+• No gameplay or visual changes

@@ -37,7 +37,8 @@ hit for leaderboard, stats, and support tickets.
 ### Tech stack
 - Next.js 16 with output: "export" (static HTML/JS, no server)
 - React 19, TypeScript, Tailwind CSS v4
-- Capacitor 7 for native Android bridge
+- Capacitor 7 for native Android bridge (its own template pins AGP 8.7.2, but this app is manually on AGP 9.4.1)
+- Android Gradle Plugin 9.4.1 + Gradle 9.8.2 + Google Services 4.5.0 (upgraded 2026-11-28 for Play's R8 advisory)
 - @capacitor-community/speech-recognition@7.0.1
 
 ### Build pipeline
@@ -50,6 +51,10 @@ hit for leaderboard, stats, and support tickets.
 - ⚠️  Always cap:sync BEFORE assembleDebug/Release — stale JS otherwise ships in APK.
 - ⚠️  apk:release MUST chain cap:sync:release internally (it does — don't run them separately).
 - ⚠️  minSdkVersion is 24 (Google Play mandate as of 2026-11). Do NOT lower it back to 23.
+- ⚠️  AGP 9: the speech-recognition patch-package file MUST keep `proguard-android-optimize.txt`; AGP 9 rejects `proguard-android.txt`.
+- ⚠️  AGP 9: keep the Capacitor annotation/plugin `-keep` rules in `android/app/proguard-rules.pro`. Removing them brings back the release-only mic-tap `NullPointerException`.
+- ⚠️  Verify the release APK mic tap on a device/emulator after any AGP/R8 change — debug builds do not catch this crash.
+- Verified 2026-11-28: `assembleRelease` succeeded with R8; installed release APK on emulator; mic tap did not crash; genuine no-speech error auto-cleared and the timer returned.
 
 ### Key env vars (.env.local — gitignored)
 - NEXT_PUBLIC_API_URL=https://atlas-junior.vercel.app  (baked at build time)
@@ -440,6 +445,7 @@ Key facts:
 - MIC MESSAGE GOTCHA: speech messages replace the timer display; always auto-clear them so the countdown returns.
 - AD BANNER GOTCHA: footer/debug offsets must track AD_BANNER_HEIGHT_PX; premium removes the banner entirely.
 - PREMIUM GOTCHA: useSyncExternalStore + server snapshot false — no localStorage in render/effect.
+- AGP/R8 GOTCHA: never drop the Capacitor plugin/annotation `-keep` rules or the speech plugin's optimize-ProGuard patch; release mic crashes if either is lost.
 Call atlas_junior_get_context for the full architecture reference including all gotchas.
 `,
       };
