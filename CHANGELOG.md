@@ -1,5 +1,16 @@
 # Atlas Junior — Changelog
 
+## v1.0.42 (versionCode 43) — 2026-11-29
+
+- Connected the bottom banner slot to a real AdMob 320x50 banner on Android
+- Added `@capacitor-community/admob@7.2.0` and configured the production App ID and banner Ad Unit ID
+- Added UMP consent gating so the banner is only requested when ads are allowed; consent-setup errors no longer block the banner
+- Added an R8 keep rule for WorkManager's reflectively-created Room database class to prevent a release-only startup crash
+- Premium users still render no banner element at all, and any native banner is removed when premium is enabled
+- Patched the AdMob plugin's AGP 9-incompatible ProGuard config
+
+---
+
 ## v1.0.41 (versionCode 42) — 2026-11-28
 
 - Upgraded Android Gradle Plugin to 9.4.1, Gradle to 9.8.2, and Google Services plugin to 4.5.0 to address Google Play's R8 optimisation advisory

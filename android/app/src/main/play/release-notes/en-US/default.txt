@@ -1,5 +1,5 @@
-🌍 Atlas Junior v1.0.41
+🌍 Atlas Junior v1.0.42
 
-• Upgraded the Android build tooling for improved memory use and performance
-• Verified voice input still works in the release build
-• No gameplay or visual changes
+• Added a real ad banner at the bottom of the game screen
+• Atlas Premium still removes the banner completely
+• No gameplay changes

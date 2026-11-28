@@ -30,3 +30,8 @@
 -keep @com.getcapacitor.annotation.CapacitorPlugin public class * { *; }
 -keep public class * extends com.getcapacitor.Plugin { *; }
 -keep class com.getcapacitor.community.speechrecognition.** { *; }
+
+# AdMob pulls in WorkManager, whose Room database implementation is only
+# instantiated reflectively. AGP 9/R8 strips its constructor unless we keep it;
+# without this the release app crashes at startup in InitializationProvider.
+-keep class androidx.work.impl.WorkDatabase_Impl { *; }

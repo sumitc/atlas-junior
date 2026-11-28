@@ -138,6 +138,26 @@ Backend must use CORS * (origin whitelist breaks the app).
   ⚠️ It must be hosted at the ROOT of the developer website URL entered in Play Console — currently
   `https://atlas-junior.vercel.app`. This line is NOT the App ID or banner Ad Unit ID; those come from
   AdMob → Apps → app → App ID, and AdMob → Ad units → Banner → Ad unit ID.
+- Real AdMob wiring (2026-11-29): native Android uses `@capacitor-community/admob@7.2.0` (v8 needs Capacitor 8).
+  App ID `ca-app-pub-5645469346103074~4397916057` is in `android/app/src/main/res/values/strings.xml`
+  as `admob_app_id` and referenced by `AndroidManifest.xml`. Banner unit ID
+  `ca-app-pub-5645469346103074/3397100661` is in `components/AdBanner.tsx` (overridable with
+  `NEXT_PUBLIC_ADMOB_BANNER_AD_ID`). The native banner is 320x50 at `BOTTOM_CENTER`, `margin: 0`,
+  drawn over the reserved 50px spacer. Web stays a harmless "Sponsored" placeholder.
+- ⚠️  AdMob plugin v7.2.0 needs AGP 9 patches (all in `patches/@capacitor-community+admob+7.2.0.patch`):
+  `proguard-android-optimize.txt`, explicit `compileSdk = rootProject.ext.compileSdkVersion`, removal of
+  its local `buildscript`/`kotlin-android` plugin (AGP 9 has built-in Kotlin support), and the new
+  `kotlin { compilerOptions { jvmTarget = ...JVM_21 } }` DSL instead of `kotlinOptions`. Without these,
+  AGP 9 fails with "does not specify compileSdk", duplicate `kotlin` extension, or missing `kotlinOptions`.
+- UMP consent gates the banner: initialize → `requestConsentInfo()` → `showConsentForm()` if needed →
+  only `showBanner()` when `canRequestAds` is true. A UMP error (e.g. "no form(s) configured" while
+  the AdMob app is still being reviewed) is logged and treated as `canRequestAds = true` so the
+  banner still loads. Cleanup removes the banner and listeners, so toggling premium calls
+  `AdMob.removeBanner()`.
+- ⚠️  AdMob pulls in WorkManager 2.7.0/Room 2.2.5. AGP 9/R8 strips `WorkDatabase_Impl`'s constructor
+  (only instantiated reflectively), crashing release at startup in `InitializationProvider` with
+  "Failed to create an instance of androidx.work.impl.WorkDatabase". The `-keep class
+  androidx.work.impl.WorkDatabase_Impl { *; }` rule in `android/app/proguard-rules.pro` is load-bearing.
 
 ### Turn timer & start-roll animation (2026-11)
 - \`TURN_TIME_LIMIT_SECONDS = 180\` (displayed as 3:00). The timer is deadline-based
