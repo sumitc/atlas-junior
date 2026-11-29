@@ -133,6 +133,9 @@ Backend must use CORS * (origin whitelist breaks the app).
   causes a hydration mismatch, the second trips the React "setState in effect" lint rule.
 - \`savePremiumUnlocked()\` dispatches \`atlas-premium-changed\` so same-tab toggles update instantly.
 - Debug builds have a "Premium: on/off" toggle in the debug panel to test the ad-free layout.
+- ⚠️  Since v1.0.43 the user-facing ♛ button and premium modal are hidden on BOTH web and Android behind
+  `NEXT_PUBLIC_PREMIUM_ENABLED` (default off) until Play Billing/Stripe checkout is end-to-end. Keep the
+  premium flag/ad-free layout in code; do not re-enable the UI until purchases really work.
 - AdMob app verification: the IAB `app-ads.txt` line lives at `backend/public/app-ads.txt`,
   `backend/public/.well-known/app-ads.txt`, and `public/app-ads.txt` (deployed to `/game/app-ads.txt`).
   ⚠️ It must be hosted at the ROOT of the developer website URL entered in Play Console — currently

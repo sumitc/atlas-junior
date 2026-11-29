@@ -45,6 +45,11 @@ import { APP_VERSION } from "@/lib/version";
 
 const getServerPremium = () => false;
 
+// Premium UI is hidden until end-to-end checkout is wired (Play Billing on
+// Android, Stripe on web). The premium flag/ad-free layout stays in place so
+// the future rollout only needs to flip this flag.
+const PREMIUM_UI_ENABLED = process.env.NEXT_PUBLIC_PREMIUM_ENABLED === "true";
+
 type Player = {
   id: string;
   name: string;
@@ -1715,15 +1720,17 @@ export function AtlasGame() {
               ℹ
             </button>
 
-            <button
-              aria-label="Atlas Premium"
-              className="absolute right-2 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-amber-400 text-lg font-black text-amber-950 shadow-lg shadow-amber-200/60 transition hover:bg-amber-300"
-              onClick={() => setIsPremiumOpen(true)}
-              type="button"
-              data-testid="premium-button"
-            >
-              {isPremium ? "★" : "♛"}
-            </button>
+            {PREMIUM_UI_ENABLED ? (
+              <button
+                aria-label="Atlas Premium"
+                className="absolute right-2 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-amber-400 text-lg font-black text-amber-950 shadow-lg shadow-amber-200/60 transition hover:bg-amber-300"
+                onClick={() => setIsPremiumOpen(true)}
+                type="button"
+                data-testid="premium-button"
+              >
+                {isPremium ? "★" : "♛"}
+              </button>
+            ) : null}
           </header>
 
           {game.phase === "setup" ? (
@@ -2308,7 +2315,7 @@ export function AtlasGame() {
         </div>
       ) : null}
 
-      {isPremiumOpen ? (
+      {PREMIUM_UI_ENABLED && isPremiumOpen ? (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40 p-4 sm:items-center">
           <div className="w-full max-w-md rounded-[2rem] bg-white p-6 shadow-2xl">
             <div className="flex items-start justify-between gap-4">

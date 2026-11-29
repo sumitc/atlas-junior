@@ -1,5 +1,4 @@
-🌍 Atlas Junior v1.0.42
+🌍 Atlas Junior v1.0.43
 
-• Added a real ad banner at the bottom of the game screen
-• Atlas Premium still removes the banner completely
-• No gameplay changes
+• Hidden the premium entry point until purchase checkout is ready
+• No gameplay or ad changes

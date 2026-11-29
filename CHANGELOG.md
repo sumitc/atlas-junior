@@ -1,5 +1,12 @@
 # Atlas Junior — Changelog
 
+## v1.0.43 (versionCode 44) — 2026-11-29
+
+- Hid the Atlas Premium button and modal on both web and Android until end-to-end checkout is wired
+- Premium state and the ad-free layout remain in code behind `NEXT_PUBLIC_PREMIUM_ENABLED` (default off)
+
+---
+
 ## v1.0.42 (versionCode 43) — 2026-11-29
 
 - Connected the bottom banner slot to a real AdMob 320x50 banner on Android
