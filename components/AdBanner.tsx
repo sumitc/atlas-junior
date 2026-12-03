@@ -1,6 +1,6 @@
 "use client";
 
-import { Capacitor, type PluginListenerHandle } from "@capacitor/core";
+import { type PluginListenerHandle } from "@capacitor/core";
 import {
   AdMob,
   BannerAdPluginEvents,
@@ -9,6 +9,7 @@ import {
   type BannerAdOptions,
 } from "@capacitor-community/admob";
 import { useEffect } from "react";
+import { useNativePlatform } from "@/lib/platform";
 
 /** Height reserved for the bottom banner. Keep in sync with the native ad height. */
 export const AD_BANNER_HEIGHT_PX = 50;
@@ -34,14 +35,14 @@ function initializeAdMobOnce(): Promise<void> {
  * Bottom ad placement, rendered BELOW the fixed navigation footer.
  *
  * On native, the Capacitor AdMob plugin draws a real 320x50 banner over this
- * reserved spacer. On web the spacer is just a harmless placeholder.
+ * reserved spacer. On web the component renders nothing at all — no banner,
+ * no placeholder, no reserved space.
  *
  * Premium users never render this component, so the footer drops back down
  * to the bottom of the screen and any native banner is removed.
  */
 export function AdBanner({ hidden = false }: { hidden?: boolean }) {
-  const isNative =
-    typeof window !== "undefined" && Capacitor.getPlatform() !== "web";
+  const isNative = useNativePlatform();
 
   useEffect(() => {
     if (!isNative) {
@@ -113,23 +114,17 @@ export function AdBanner({ hidden = false }: { hidden?: boolean }) {
     };
   }, [hidden, isNative]);
 
-  if (hidden) {
+  if (!isNative || hidden) {
     return null;
   }
 
   return (
     <div
       data-testid="ad-banner"
-      data-platform={isNative ? "native" : "web"}
+      data-platform="native"
       style={{ height: AD_BANNER_HEIGHT_PX }}
-      className="fixed bottom-0 left-0 right-0 z-30 flex w-full items-center justify-center border-t border-slate-200/70 bg-slate-100/90 backdrop-blur"
-      aria-hidden={isNative}
-    >
-      {isNative ? null : (
-        <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">
-          Sponsored
-        </span>
-      )}
-    </div>
+      className="fixed bottom-0 left-0 right-0 z-30 w-full border-t border-transparent"
+      aria-hidden
+    />
   );
 }

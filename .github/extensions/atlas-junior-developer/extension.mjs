@@ -118,13 +118,14 @@ Backend must use CORS * (origin whitelist breaks the app).
   comes back. Never leave a speech message set indefinitely — users see it as "the timer went away".
 
 ### Bottom ad banner & premium (2026-11)
-- \`components/AdBanner.tsx\` is the reserved bottom ad slot, fixed at \`bottom-0\` and 50px tall
+- \`components/AdBanner.tsx\` is the native-only bottom ad slot, fixed at \`bottom-0\` and 50px tall
   (\`AD_BANNER_HEIGHT_PX\`). It renders below the fixed nav footer, NOT inside the scrolling content.
-- The footer is pushed up with an inline \`style={{ bottom: isPremium ? 0 : AD_BANNER_HEIGHT_PX }}\`;
-  the debug panel offset adds another 28px. Keep all three in sync when changing banner height.
+- The footer is pushed up only when the native ad slot is shown:
+  \`style={{ bottom: showAdSlot ? AD_BANNER_HEIGHT_PX : 0 }}\`, where \`showAdSlot = isNativePlatform && !isPremium\`.
+  The debug panel offset adds another 28px. Keep all three in sync when changing banner height.
 - Main content uses \`pb-48\` so neither the footer nor the banner covers the last card.
-- \`<AdBanner hidden={isPremium} />\` — premium users render NO banner element at all, they do not
-  just get a blank/hidden div.
+- \`<AdBanner hidden={isPremium} />\` on native renders NO banner element for premium users, and nothing
+  at all on web. Never render a web "Sponsored"/placeholder banner or reserve its height on web.
 - \`lib/premium.ts\` owns the one-time premium flag in \`localStorage\` (\`atlas-premium\`). Purchase
   and restore hooks are PLACEHOLDERS — no provider is connected, so no user can be charged yet.
   Android should use Play Billing one-time product; web should use Stripe Checkout + verified webhook.
@@ -146,7 +147,7 @@ Backend must use CORS * (origin whitelist breaks the app).
   as `admob_app_id` and referenced by `AndroidManifest.xml`. Banner unit ID
   `ca-app-pub-5645469346103074/3397100661` is in `components/AdBanner.tsx` (overridable with
   `NEXT_PUBLIC_ADMOB_BANNER_AD_ID`). The native banner is 320x50 at `BOTTOM_CENTER`, `margin: 0`,
-  drawn over the reserved 50px spacer. Web stays a harmless "Sponsored" placeholder.
+  drawn over the reserved 50px spacer. Web renders no ad slot at all (no placeholder, no reserved space).
 - ⚠️  AdMob plugin v7.2.0 needs AGP 9 patches (all in `patches/@capacitor-community+admob+7.2.0.patch`):
   `proguard-android-optimize.txt`, explicit `compileSdk = rootProject.ext.compileSdkVersion`, removal of
   its local `buildscript`/`kotlin-android` plugin (AGP 9 has built-in Kotlin support), and the new

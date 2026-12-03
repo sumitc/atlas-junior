@@ -41,6 +41,7 @@ import {
   savePremiumUnlocked,
   subscribeToPremium,
 } from "@/lib/premium";
+import { useNativePlatform } from "@/lib/platform";
 import { APP_VERSION } from "@/lib/version";
 
 const getServerPremium = () => false;
@@ -563,6 +564,8 @@ export function AtlasGame() {
     getIsPremium,
     getServerPremium,
   );
+  const isNativePlatform = useNativePlatform();
+  const showAdSlot = isNativePlatform && !isPremium;
   const [isAboutOpen, setIsAboutOpen] = useState(false);
   const [isPremiumOpen, setIsPremiumOpen] = useState(false);
   const [premiumBusy, setPremiumBusy] = useState(false);
@@ -1713,7 +1716,7 @@ export function AtlasGame() {
 
             <button
               aria-label="About Atlas"
-              className="absolute right-16 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-violet-600 text-lg font-black text-white shadow-lg shadow-violet-300/60 transition hover:bg-violet-500"
+              className={`absolute top-4 flex h-10 w-10 items-center justify-center rounded-full bg-violet-600 text-lg font-black text-white shadow-lg shadow-violet-300/60 transition hover:bg-violet-500 ${PREMIUM_UI_ENABLED ? "right-16" : "right-2"}`}
               onClick={() => setIsAboutOpen(true)}
               type="button"
             >
@@ -2070,7 +2073,7 @@ export function AtlasGame() {
       {/* ── Navigation links ── */}
       <div
         className="fixed left-0 right-0 z-30 flex items-center bg-white/70 py-2 backdrop-blur text-xs text-slate-400"
-        style={{ bottom: isPremium ? 0 : AD_BANNER_HEIGHT_PX }}
+        style={{ bottom: showAdSlot ? AD_BANNER_HEIGHT_PX : 0 }}
       >
         <div className="flex flex-1 justify-center gap-6">
           <Link href="/leaderboard" className="hover:text-fuchsia-600 transition" data-testid="leaderboard-link">
@@ -2091,14 +2094,14 @@ export function AtlasGame() {
         <span className="pr-3 text-slate-300">v{APP_VERSION}</span>
       </div>
 
-      {/* ── Bottom ad placement — hidden entirely for premium users ── */}
-      <AdBanner hidden={isPremium} />
+      {/* ── Bottom ad placement — native non-premium only ── */}
+      {showAdSlot ? <AdBanner /> : null}
 
       {/* ── Debug panel (debug builds only) ── */}
       {process.env.NEXT_PUBLIC_DEBUG_PANEL === "true" && (
         <div
           className="fixed left-0 right-0 z-40"
-          style={{ bottom: (isPremium ? 0 : AD_BANNER_HEIGHT_PX) + 28 }}
+          style={{ bottom: (showAdSlot ? AD_BANNER_HEIGHT_PX : 0) + 28 }}
         >
         <button
           className="w-full bg-slate-800 py-1 text-xs font-mono text-slate-300"

@@ -1,4 +1,4 @@
-🌍 Atlas Junior v1.0.43
+🌍 Atlas Junior v1.0.44
 
-• Hidden the premium entry point until purchase checkout is ready
-• No gameplay or ad changes
+• Cleaned up extra spacing on the web layout
+• Native Android ad and gameplay behavior unchanged

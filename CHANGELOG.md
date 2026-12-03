@@ -1,5 +1,13 @@
 # Atlas Junior — Changelog
 
+## v1.0.44 (versionCode 45) — 2026-12-03
+
+- Removed the web-only "Sponsored" placeholder and its reserved space; the footer sits at the bottom on web
+- Moved the About button to the top-right when premium UI is hidden, removing the empty header gap
+- Native Android ad banner behavior unchanged (non-premium only)
+
+---
+
 ## v1.0.43 (versionCode 44) — 2026-11-29
 
 - Hid the Atlas Premium button and modal on both web and Android until end-to-end checkout is wired
