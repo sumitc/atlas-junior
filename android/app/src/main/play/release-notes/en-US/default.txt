@@ -1,3 +1,4 @@
-🌍 Atlas Junior v1.0.39
+🌍 Atlas Junior v1.0.40
 
-• Fixed the turn timer disappearing after an on-screen message — messages now show briefly, then the countdown returns
+• Added a confirmation before leaving an active game (back/swipe back)
+• Prevents accidental loss of an in-progress round

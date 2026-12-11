@@ -1,5 +1,12 @@
 # Atlas Junior — Changelog
 
+## v1.0.40 (versionCode 41) — 2026-12-11
+
+- Added a confirmation prompt before leaving an active game (Android back, browser back/swipe-back): "Leave this game?" with Yes/No
+- Prevents accidental loss of an in-progress round by returning to the start screen only after confirmation
+
+---
+
 ## v1.0.39 (versionCode 40) — 2026-11-22
 
 - Messages under the mic now auto-clear (errors after 5s, info after 2s) so the turn timer always reappears
