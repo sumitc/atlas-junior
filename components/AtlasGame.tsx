@@ -15,6 +15,12 @@ import {
   type DebugNotificationKind,
 } from "@/lib/api";
 import {
+  isGameplayActive,
+  requestLeaveGameplay,
+  setGameplayActive,
+  subscribeLeaveGameplay,
+} from "@/lib/gameplay-guard";
+import {
   applyPlaceDictionaryDelta,
   findSuggestions,
   getPlacesVersion,
@@ -573,6 +579,7 @@ export function AtlasGame() {
 
   // End-game modal state
   const [showEndGame, setShowEndGame] = useState(false);
+  const [showLeaveConfirm, setShowLeaveConfirm] = useState(false);
   const [endGameLoading, setEndGameLoading] = useState(false);
   const [endGameName, setEndGameName] = useState("");
   const [endGameSubmitting, setEndGameSubmitting] = useState(false);
@@ -1481,12 +1488,63 @@ export function AtlasGame() {
     saveTurnInternal({});
   }
 
+  useEffect(() => {
+    setGameplayActive(game.phase === "playing" && !showEndGame);
+  }, [game.phase, showEndGame]);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || game.phase !== "playing" || showEndGame) {
+      return;
+    }
+
+    const state = { ...(window.history.state ?? {}), __atlasGameplayGuard: true };
+    window.history.pushState(state, "", window.location.href);
+
+    const handlePopState = () => {
+      if (!isGameplayActive()) {
+        return;
+      }
+      const guardState = { ...(window.history.state ?? {}), __atlasGameplayGuard: true };
+      window.history.pushState(guardState, "", window.location.href);
+      requestLeaveGameplay();
+    };
+
+    window.addEventListener("popstate", handlePopState);
+    return () => {
+      window.removeEventListener("popstate", handlePopState);
+      if (window.history.state?.__atlasGameplayGuard) {
+        window.history.back();
+      }
+    };
+  }, [game.phase, showEndGame]);
+
+  useEffect(() => {
+    return () => {
+      setGameplayActive(false);
+    };
+  }, []);
+
+  useEffect(() => {
+    return subscribeLeaveGameplay(() => {
+      if (isGameplayActive()) {
+        setShowLeaveConfirm(true);
+      }
+    });
+  }, []);
+
+  function confirmLeaveGame() {
+    setShowLeaveConfirm(false);
+    setShowEndGame(false);
+    returnToSetup();
+  }
+
   function openEndGame() {
     void stopListening();
     clearTurnTimerInterval();
     clearTurnDraftState();
     setTurnSecondsRemaining(0);
     setShowEndGame(true);
+    setShowLeaveConfirm(false);
     setEndGameLoading(true);
     setEndGameResult(null);
     setEndGameSubmitError(false);
@@ -2094,6 +2152,43 @@ export function AtlasGame() {
           </div>
         )}
       </div>}
+
+      {showLeaveConfirm && !showEndGame ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
+          <div
+            aria-labelledby="leave-game-title"
+            aria-modal="true"
+            className="w-full max-w-sm rounded-[2rem] bg-white p-6 shadow-2xl"
+            data-testid="leave-game-dialog"
+            role="dialog"
+          >
+            <h2 id="leave-game-title" className="text-2xl font-black text-slate-900">
+              Leave this game?
+            </h2>
+            <p className="mt-2 text-sm leading-6 text-slate-600">
+              Your current game is still in progress. If you leave now, this round will end and you&apos;ll go back to the start screen.
+            </p>
+            <div className="mt-6 flex gap-3">
+              <button
+                className={`${secondaryButton} flex-1`}
+                data-testid="leave-game-stay-button"
+                onClick={() => setShowLeaveConfirm(false)}
+                type="button"
+              >
+                No, keep playing
+              </button>
+              <button
+                className={`${primaryButton} flex-1`}
+                data-testid="leave-game-confirm-button"
+                onClick={confirmLeaveGame}
+                type="button"
+              >
+                Yes, leave game
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       {/* ── End Game modal ── */}
       {showEndGame ? (
