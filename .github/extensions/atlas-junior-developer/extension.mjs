@@ -319,6 +319,11 @@ Destructure:    [,        ,     ,                  rank  ]  → index [3]
     Delay the "couldn't hear you" error by SPEECH_RESULT_GRACE_MS and cancel it when a real
     partialResults event arrives — otherwise every successful mic input flashes a false red error.
 
+16. Back/leave GOTCHA: during active gameplay (phase === "playing"), Android back and browser
+    back/swipe must NOT exit or silently reset. Show the "Leave this game?" confirmation and only
+    return to setup after "Yes, leave game". Keep gameplay state in lib/gameplay-guard.ts so the
+    native back handler and the game UI share one source of truth.
+
 ---
 
 ## Common commands
